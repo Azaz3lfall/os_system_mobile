@@ -315,11 +315,11 @@ class WorkOrderRepository {
     }
   }
 
-  Future<void> sendSms(int deviceId, int templateId) async {
+  Future<void> sendSms(int deviceId, String numero, String mensagem) async {
     try {
       final response = await _dio.post(
         '/gestao/telecom/sms/send',
-        data: {'deviceId': deviceId, 'templateId': templateId},
+        data: {'deviceId': deviceId, 'numero': numero, 'mensagem': mensagem},
       );
       if (response.statusCode != 200 && response.statusCode != 201) {
         throw Exception('Falha ao enviar SMS: HTTP ${response.statusCode}');

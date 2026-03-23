@@ -65,17 +65,24 @@ class _SmsSendSheetState extends ConsumerState<SmsSendSheet>
     }
   }
 
-  Future<void> _sendSms(int templateId) async {
+  Future<void> _sendSms(String mensagem) async {
     final deviceId = widget.device.id;
+    final numero = widget.device.phone;
     if (deviceId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Device sem ID, não é possível enviar SMS')),
       );
       return;
     }
+    if (numero == null || numero.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Device sem número de telefone cadastrado')),
+      );
+      return;
+    }
     setState(() => _isSending = true);
     try {
-      await ref.read(workOrderRepositoryProvider).sendSms(deviceId, templateId);
+      await ref.read(workOrderRepositoryProvider).sendSms(deviceId, numero, mensagem);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('SMS enviado com sucesso!')),
@@ -179,7 +186,7 @@ class _SmsSendSheetState extends ConsumerState<SmsSendSheet>
                 Padding(
                   padding: const EdgeInsets.all(8),
                   child: ElevatedButton(
-                    onPressed: _isSending ? null : () => _sendSms(t.id),
+                    onPressed: _isSending ? null : () => _sendSms(t.mensagem),
                     child: _isSending
                         ? const SizedBox(
                             height: 20,
