@@ -2,6 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:os_system_mobile/features/work_orders/data/work_order_repository.dart';
 
+const _deviceModels = [
+  'AtlasTrax',
+  'J16',
+  'EC33',
+  'k-tag',
+  'JC181',
+  'JC400',
+  'JC450',
+];
+
 class DeviceRegisterSheet extends ConsumerStatefulWidget {
   const DeviceRegisterSheet({super.key});
 
@@ -14,12 +24,15 @@ class _DeviceRegisterSheetState extends ConsumerState<DeviceRegisterSheet> {
   final _formKey = GlobalKey<FormState>();
   final _imeiController = TextEditingController();
   final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  String? _selectedModel;
   bool _isLoading = false;
 
   @override
   void dispose() {
     _imeiController.dispose();
     _nameController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
 
@@ -31,6 +44,8 @@ class _DeviceRegisterSheetState extends ConsumerState<DeviceRegisterSheet> {
       await repo.registerDevice(
         _imeiController.text.trim(),
         _nameController.text.trim(),
+        model: _selectedModel,
+        phone: _phoneController.text.trim().replaceAll(RegExp(r'\D'), ''),
       );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
@@ -87,6 +102,34 @@ class _DeviceRegisterSheetState extends ConsumerState<DeviceRegisterSheet> {
               ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Nome obrigatório' : null,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedModel,
+              decoration: const InputDecoration(
+                labelText: 'Modelo',
+                border: OutlineInputBorder(),
+              ),
+              items: _deviceModels
+                  .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                  .toList(),
+              onChanged: (v) => setState(() => _selectedModel = v),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Telefone (número da linha)',
+                hintText: '5511999999999',
+                border: OutlineInputBorder(),
+              ),
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) return null; // opcional
+                final digits = v.trim().replaceAll(RegExp(r'\D'), '');
+                if (digits.length < 10) return 'Mínimo 10 dígitos';
+                return null;
+              },
             ),
             const SizedBox(height: 16),
             ElevatedButton(

@@ -365,14 +365,19 @@ class WorkOrderRepository {
     }
   }
 
-  Future<void> registerDevice(String imei, String name) async {
+  Future<void> registerDevice(
+    String imei,
+    String name, {
+    String? model,
+    String? phone,
+  }) async {
     try {
       // Omite 'userId' intencionalmente — device vai para estoque (sem vínculo com cliente).
       // Devices sem atributo PLACA no Traccar não aparecem no mapa (regra do Traccar Wrapper).
-      final response = await _dio.post(
-        '/traccar-api/link-device',
-        data: {'uniqueId': imei, 'name': name},
-      );
+      final data = <String, dynamic>{'uniqueId': imei, 'name': name};
+      if (model != null && model.isNotEmpty) data['model'] = model;
+      if (phone != null && phone.isNotEmpty) data['phone'] = phone;
+      final response = await _dio.post('/traccar-api/link-device', data: data);
       if (response.statusCode != 200 && response.statusCode != 201) {
         throw Exception('Falha ao registrar device: HTTP ${response.statusCode}');
       }
