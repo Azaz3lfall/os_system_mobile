@@ -4,6 +4,7 @@ import 'package:os_system_mobile/features/work_orders/data/work_order_repository
 import 'package:os_system_mobile/features/work_orders/presentation/work_order_create_screen.dart';
 import 'package:os_system_mobile/features/work_orders/presentation/work_order_execution_screen.dart';
 import 'package:os_system_mobile/features/work_orders/presentation/devices_screen.dart';
+import 'package:os_system_mobile/features/stock/presentation/my_stock_screen.dart';
 import 'package:os_system_mobile/features/auth/data/auth_repository.dart';
 import 'package:os_system_mobile/features/auth/presentation/login_screen.dart';
 
@@ -23,6 +24,13 @@ class WorkOrderListScreen extends ConsumerWidget {
             tooltip: 'Devices',
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const DevicesScreen()),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.inventory_2),
+            tooltip: 'Meu Estoque',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const MyStockScreen()),
             ),
           ),
           IconButton(
